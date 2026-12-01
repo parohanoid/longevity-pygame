@@ -143,8 +143,6 @@ class Longevity:
         self.window.fill((50,50,50))
         self.window.blit(self.robot, tuple(self.robot_xy))
 
-        
-
         for faller in self.fallers:
             self.window.blit(faller[0], faller[3])
             
@@ -157,20 +155,15 @@ class Longevity:
             if (faller[3][1] + (20 if faller[2] else 35)) >= 480:
                 self.respawn(faller)
 
-
-        # for y in range(self.height):
-        #     for x in range(self.width):
-        #         square = self.map[y][x]
-        #         self.window.blit(self.images[square], (x * self.scale, y * self.scale))
-
+            if self.check_collision(faller):
+                self.respawn(faller)
+            
+        game_text = self.game_font.render("HP: " + str(self.health), True, (255, 255, 255))
+        self.window.blit(game_text, (0, 0))
         
-        # self.window.blit(game_text, (200, self.height * self.scale + 10))
+        pygame.display.flip()
 
-        # game_text = self.game_font.render("Esc = exit game", True, (255, 0, 0))
-        # self.window.blit(game_text, (400, self.height * self.scale + 10))
 
-        # game_text = self.game_font.render("HP: " + str(self.health), True, (255, 0, 0))
-        # self.window.blit(game_text, (25, self.height * self.scale + 10))
 
         # if self.game_solved():
         #     game_text = self.game_font.render("Congratulations, you solved the game!", True, (255, 0, 0))
@@ -178,8 +171,29 @@ class Longevity:
         #     game_text_y = self.scale * self.height / 2 - game_text.get_height() / 2
         #     pygame.draw.rect(self.window, (0, 0, 0), (game_text_x, game_text_y, game_text.get_width(), game_text.get_height()))
         #     self.window.blit(game_text, (game_text_x, game_text_y))
+
+
+
+    def check_collision(self, faller):
+
+        faller_x_bounds = [faller[3][0], faller[3][0] + faller[0].get_width()]
+        faller_bottom = faller[3][1] + faller[0].get_height()
+
         
-        pygame.display.flip()
+        robot_x_bounds = [self.robot_xy[0], self.robot_xy[0] + self.robot.get_width()]
+        robot_top = self.robot_xy[1]
+
+        if robot_x_bounds[0] <= faller_x_bounds[1] and robot_x_bounds[1] >= faller_x_bounds[0] and faller_bottom >= robot_top:
+
+            if faller[2]:
+                self.health += 1
+            else:
+                self.health -= 1
+
+            return True
+
+        return False
+        
 
     def game_solved(self):
         for y in range(self.height):
